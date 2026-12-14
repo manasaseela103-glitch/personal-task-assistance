@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7ff">
+  <title>Daylight — Personal Task Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-view="dashboard" aria-label="Daylight home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>daylight<span class="brand-dot">.</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+        <button class="nav-link" data-view="tasks"><span class="nav-icon">▤</span>My Tasks<span class="nav-count" id="navTaskCount">0</span></button>
+        <button class="nav-link" data-view="calendar"><span class="nav-icon">▦</span>Calendar</button>
+        <button class="nav-link" data-view="assistant"><span class="nav-icon">✧</span>AI Assistant<span class="online-dot"></span></button>
+      </nav>
+      <div class="workspace-label nav-spacer">PERSONAL</div>
+      <nav class="main-nav" aria-label="Personal navigation">
+        <button class="nav-link" data-view="notifications"><span class="nav-icon">♧</span>Notifications<span class="nav-count" id="notificationCount">0</span></button>
+        <button class="nav-link" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
+        <button class="nav-link" data-action="logout"><span class="nav-icon">↪</span>Logout</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip">
+          <div class="tip-spark">✦</div>
+          <strong>A little progress<br>goes a long way.</strong>
+          <span>Keep showing up for yourself.</span>
+          <div class="tip-progress"><i id="tipProgress"></i></div>
+        </div>
+        <button class="profile-button" id="profileButton">
+          <span class="avatar" id="sidebarAvatar">M</span>
+          <span class="profile-meta"><strong id="sidebarName">Manas</strong><small>Personal space</small></span>
+          <span class="profile-more">···</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuToggle" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb" id="topBreadcrumb"><span>Workspace</span><b>/</b><strong id="pageCrumb">Dashboard</strong></div>
+        <div class="topbar-actions">
+          <span class="today-label" id="todayLabel"></span>
+          <div class="notification-menu">
+            <button class="icon-button top-notifications" id="topNotifications" aria-label="Notifications" aria-expanded="false" aria-controls="notificationDropdown">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+              <span class="notification-badge" id="topNotificationBadge">0</span>
+            </button>
+            <div class="notification-dropdown" id="notificationDropdown" hidden>
+              <div class="dropdown-heading"><strong>Notifications</strong><button class="dropdown-clear" type="button" data-notification-action="clear">Clear All</button></div>
+              <div class="dropdown-notification-list" id="dropdownNotificationList"></div>
+              <div class="dropdown-empty" id="dropdownNotificationEmpty" hidden>You’re all caught up.</div>
+              <button class="dropdown-view-all" type="button" data-view="notifications">View all notifications <span>→</span></button>
+            </div>
+          </div>
+          <span class="avatar avatar-small" id="topAvatar">M</span>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="view-panel active" id="view-dashboard">
+          <div class="welcome-row">
+            <div><div class="eyebrow" id="welcomeDate">YOUR DAY, AT A GLANCE</div><h1><span id="greeting">Good morning</span>, <span id="welcomeName">Manas</span> <span class="wave">✦</span></h1><p class="page-subtitle">A fresh day is a fresh start. Here’s what’s on your plate.</p></div>
+            <button class="button button-primary" data-action="new-task"><span>＋</span> New task</button>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-label">Total tasks <span class="stat-icon lavender">▤</span></div><div class="stat-value" id="statTotal">0</div><div class="stat-foot"><span class="stat-note">In your workspace</span></div></article>
+            <article class="stat-card"><div class="stat-label">Completed <span class="stat-icon mint">✓</span></div><div class="stat-value" id="statCompleted">0</div><div class="stat-foot"><span class="stat-note" id="completedNote">Keep it up</span></div></article>
+            <article class="stat-card"><div class="stat-label">In progress <span class="stat-icon amber">◷</span></div><div class="stat-value" id="statPending">0</div><div class="stat-foot"><span class="stat-note">Still to be done</span></div></article>
+            <article class="stat-card"><div class="stat-label">Upcoming events <span class="stat-icon blue">▣</span></div><div class="stat-value" id="statEvents">0</div><div class="stat-foot"><span class="stat-note">On your calendar</span></div></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="card task-overview-card">
+              <div class="card-heading"><div><h2>Today’s focus</h2><p>Your tasks for today</p></div><button class="text-link" data-view="tasks">View all <span>→</span></button></div>
+              <div class="today-task-list" id="todayTasks"></div>
+              <div class="empty-state compact-empty" id="todayEmpty" hidden><span>✦</span><p>A clear schedule. Enjoy the breathing room.</p></div>
+            </article>
+            <article class="card progress-card">
+              <div class="card-heading"><div><h2>Task progress</h2><p>Your overall momentum</p></div><span class="period-pill">All tasks</span></div>
+              <div class="progress-ring-wrap"><div class="progress-ring" id="progressRing"><div class="ring-center"><strong id="progressPercent">0%</strong><span>completed</span></div></div></div>
+              <div class="progress-legend"><span><i class="legend-dot done-dot"></i>Completed <b id="legendDone">0</b></span><span><i class="legend-dot todo-dot"></i>Remaining <b id="legendPending">0</b></span></div>
+            </article>
+          </div>
+          <article class="card upcoming-card">
+            <div class="card-heading"><div><h2>Coming up</h2><p>What’s next on your schedule</p></div><button class="text-link" data-view="calendar">Open calendar <span>→</span></button></div>
+            <div class="upcoming-list" id="upcomingList"></div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-tasks">
+          <div class="welcome-row page-title-row"><div><div class="eyebrow">STAY ON TOP OF IT</div><h1>My tasks</h1><p class="page-subtitle">Small steps add up. Make today count.</p></div><button class="button button-primary" data-action="new-task"><span>＋</span> Add a task</button></div>
+          <article class="card task-manager-card">
+            <div class="task-toolbar"><label class="search-box"><span>⌕</span><input type="search" id="taskSearch" placeholder="Search your tasks..." aria-label="Search tasks"></label><div class="filter-group"><select id="taskFilter" aria-label="Filter by status"><option value="all">All tasks</option><option value="pending">Pending</option><option value="completed">Completed</option></select><select id="priorityFilter" aria-label="Filter by priority"><option value="all">All priorities</option><option value="high">High priority</option><option value="medium">Medium priority</option><option value="low">Low priority</option></select></div></div>
+            <div class="task-table-head"><span>Task</span><span>Due date</span><span>Priority</span><span>Status</span><span></span></div>
+            <div id="taskList" class="task-list"></div>
+            <div class="empty-state" id="taskEmpty" hidden><span>✦</span><h3>No tasks found</h3><p>Try a different search or add your first task.</p><button class="button button-soft" data-action="new-task">Create a task</button></div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-calendar">
+          <div class="welcome-row page-title-row"><div><div class="eyebrow">MAKE ROOM FOR WHAT MATTERS</div><h1>Your calendar</h1><p class="page-subtitle">Tasks and events, all in one place.</p></div><button class="button button-primary" data-action="new-event"><span>＋</span> Add event</button></div>
+          <article class="card calendar-card"><div id="calendar"></div><div id="calendarFallback" class="calendar-fallback" hidden></div></article>
+          <div class="calendar-key"><span><i class="key-dot task-key"></i>Tasks</span><span><i class="key-dot event-key"></i>Events</span><span class="calendar-note">Select a date or time to prepare a new event. Changes always need your confirmation.</span></div>
+        </section>
+
+        <section class="view-panel assistant-view" id="view-assistant">
+          <div class="welcome-row page-title-row"><div><div class="eyebrow">YOUR THOUGHTFUL SIDEKICK</div><h1>AI Assistant</h1><p class="page-subtitle">Tell me what’s on your mind. I’ll help you get it organized.</p></div><span class="connection-pill"><i></i> Local demo · AI not connected</span></div>
+          <div class="assistant-layout">
+            <article class="card chat-card">
+              <div class="chat-header"><div class="assistant-avatar">✧</div><div><strong>Daylight assistant</strong><span><i></i> Ready to help — suggestions only</span></div><button class="icon-button chat-reset" id="clearChat" aria-label="Clear conversation">↻</button></div>
+              <div class="chat-messages" id="chatMessages" aria-live="polite">
+                <div class="message assistant-message"><div class="message-avatar">✧</div><div class="message-bubble"><p>Hi Manas! I can help you look up your tasks or draft a new task or event. I won’t change anything unless you confirm it.</p><span class="message-time">Just now</span></div></div>
+              </div>
+              <div class="suggestion-row"><button class="suggestion-chip" data-prompt="Show my pending tasks">Show pending tasks</button><button class="suggestion-chip" data-prompt="What are my tasks for today?">What’s on today?</button><button class="suggestion-chip" data-prompt="Add Python practice tomorrow at 10 AM">Draft a task</button></div>
+              <form class="chat-compose" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Try “Add a task tomorrow at 10 AM”" aria-label="Message the assistant"><button class="send-button" type="submit" aria-label="Send message">↑</button></form>
+              <p class="chat-disclaimer">Demo mode: requests are interpreted locally; no external AI service is connected.</p>
+            </article>
+            <aside class="assistant-side">
+              <article class="card assistant-help"><span class="help-icon">✧</span><h3>How I can help</h3><p>Get a quick look at your schedule, or prepare a task and event draft from a natural-language request.</p><ul><li><span>⌕</span> Find tasks by status or date</li><li><span>＋</span> Draft a task with a due time</li><li><span>▣</span> Draft an event for your calendar</li></ul></article>
+              <article class="card safety-note"><span>♧</span><div><strong>You’re always in control</strong><p>Every change waits for your explicit confirmation. Cancel means no change.</p></div></article>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view-panel" id="view-notifications">
+          <div class="notification-page-heading"><div class="eyebrow">YOUR LATEST UPDATES</div><h1>Notifications</h1></div>
+          <div class="notification-page-toolbar"><span id="notificationSummary">3 notifications</span><button class="button button-soft" type="button" data-notification-action="clear">Clear All</button></div>
+          <div id="notificationList" class="notification-list" aria-live="polite"></div>
+          <div class="notification-empty-state" id="notificationEmpty" hidden><span>✓</span><h2>You’re all caught up</h2></div>
+        </section>
+
+        <section class="view-panel" id="view-settings">
+          <div class="welcome-row page-title-row"><div><div class="eyebrow">MAKE IT FEEL LIKE YOURS</div><h1>Settings</h1><p class="page-subtitle">A few little details to make Daylight yours.</p></div></div>
+          <div class="settings-grid">
+            <article class="card settings-card"><div class="card-heading"><div><h2>Your profile</h2><p>Personalize your workspace</p></div><span class="settings-icon">♙</span></div><form id="profileForm" class="settings-form"><label>Display name<input id="profileName" maxlength="40" required></label><label>Email address<input id="profileEmail" type="email" placeholder="you@example.com"></label><button class="button button-primary" type="submit">Save profile</button></form></article>
+            <article class="card settings-card"><div class="card-heading"><div><h2>Preferences</h2><p>Manage your experience</p></div><span class="settings-icon">⚙</span></div><div class="preference-row"><div><strong>Deadline reminders</strong><span>Show due-soon items in notifications</span></div><label class="switch"><input type="checkbox" id="reminderSetting"><span></span></label></div><div class="preference-row"><div><strong>Appearance</strong><span>Choose your workspace theme</span></div><select id="themeSetting" class="theme-select"><option value="light">Light</option><option value="dark">Dark</option></select></div><p class="storage-note">Your demo data is stored in this browser using localStorage.</p></article>
+            <article class="card settings-card data-card"><div class="card-heading"><div><h2>Your data</h2><p>Manage this browser’s demo data</p></div><span class="settings-icon">▤</span></div><p>Tasks and calendar events are stored locally on this device. The backend is not connected to this interface.</p><button class="button button-danger" id="resetDemo">Restore sample data</button></article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="mobile-scrim" id="mobileScrim"></div>
+
+  <div class="modal-backdrop" id="editorBackdrop" hidden>
+    <section class="dialog editor-dialog" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <button class="dialog-close" data-close-editor aria-label="Close dialog">×</button>
+      <div class="dialog-kicker">MAKE IT HAPPEN</div><h2 id="editorTitle">Add a task</h2><p class="dialog-subtitle" id="editorSubtitle">Start with the details. Nothing is saved until you confirm.</p>
+      <form id="editorForm">
+        <input type="hidden" id="editorKind"><input type="hidden" id="editorId"><input type="hidden" id="editorAction">
+        <label class="form-field">Name<input id="itemTitle" maxlength="100" required placeholder="What would you like to do?"></label>
+        <div class="form-row"><label class="form-field">Date<input id="itemDate" type="date" required></label><label class="form-field">Time<input id="itemTime" type="time"></label></div>
+        <label class="form-field" id="priorityField">Priority<select id="itemPriority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></label>
+        <label class="form-field">Notes <span class="optional">(optional)</span><textarea id="itemNotes" rows="3" maxlength="300" placeholder="A little more detail..."></textarea></label>
+        <div class="dialog-actions"><button class="button button-danger" type="button" id="editorDelete" hidden>Delete</button><button class="button button-quiet" type="button" data-close-editor>Cancel</button><button class="button button-primary" type="submit">Review changes <span>→</span></button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="confirmBackdrop" hidden>
+    <section class="dialog confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-symbol" id="confirmSymbol">✦</div><div class="dialog-kicker">YOUR APPROVAL, PLEASE</div><h2 id="confirmTitle">Confirm this change?</h2><p class="dialog-subtitle" id="confirmMessage">Review the details before anything is changed.</p>
+      <div class="confirm-summary" id="confirmSummary"></div>
+      <div class="dialog-actions"><button class="button button-quiet" id="cancelConfirmation">Cancel</button><button class="button button-primary" id="approveConfirmation">Confirm</button></div>
+    </section>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
